@@ -38,8 +38,56 @@ class CheckoutScreen extends StatelessWidget {
                 subtitle: Text('${strings.quantity} ${item.quantity}'),
                 trailing: Text(strings.money(item.lineTotal)),
               ),
+            const Divider(height: 32),
+            _SummaryRow(
+              key: const Key('summary-subtotal'),
+              label: strings.subtotal,
+              value: strings.money(controller.subtotal),
+            ),
+            _SummaryRow(
+              key: const Key('summary-delivery'),
+              label: strings.delivery,
+              value: controller.delivery.isZero ? strings.free : strings.money(controller.delivery),
+            ),
+            const Divider(height: 32),
+            _SummaryRow(
+              key: const Key('summary-total'),
+              label: strings.total,
+              value: strings.money(controller.total),
+              bold: true,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${strings.vatIncluded}: ${strings.money(controller.vatIncluded)}',
+              key: const Key('summary-vat'),
+              style: theme.textTheme.bodySmall,
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({super.key, required this.label, required this.value, this.bold = false});
+
+  final String label;
+  final String value;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = bold
+        ? Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)
+        : Theme.of(context).textTheme.bodyLarge;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text(value, style: style),
+        ],
       ),
     );
   }

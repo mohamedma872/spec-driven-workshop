@@ -14,6 +14,11 @@ class AppStrings {
     required this.checkoutTitle,
     required this.orderSummary,
     required this.quantity,
+    required this.subtotal,
+    required this.delivery,
+    required this.free,
+    required this.total,
+    required this.vatIncluded,
   });
 
   final bool isArabic;
@@ -21,6 +26,11 @@ class AppStrings {
   final String checkoutTitle;
   final String orderSummary;
   final String quantity;
+  final String subtotal;
+  final String delivery;
+  final String free;
+  final String total;
+  final String vatIncluded;
 
   /// `SAR 1,234.50` in English, `1,234.50 ر.س` in Arabic.
   String money(Money amount) =>
@@ -35,6 +45,11 @@ class AppStrings {
     checkoutTitle: 'Checkout',
     orderSummary: 'Order summary',
     quantity: 'Qty',
+    subtotal: 'Subtotal',
+    delivery: 'Delivery',
+    free: 'Free',
+    total: 'Total',
+    vatIncluded: 'Includes VAT (15%)',
   );
 
   static const arabic = AppStrings(
@@ -43,5 +58,10 @@ class AppStrings {
     checkoutTitle: 'إتمام الشراء',
     orderSummary: 'ملخص الطلب',
     quantity: 'الكمية',
+    subtotal: 'المجموع الفرعي',
+    delivery: 'التوصيل',
+    free: 'مجاني',
+    total: 'الإجمالي',
+    vatIncluded: 'شامل ضريبة القيمة المضافة (15%)',
   );
 }
