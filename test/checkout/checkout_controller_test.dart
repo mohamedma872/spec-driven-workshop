@@ -6,7 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fakes.dart';
 
 void main() {
-  CheckoutController checkoutFor(Cart cart) => CheckoutController(cart: cart);
+  late RecordingAnalytics analytics;
+
+  CheckoutController checkoutFor(Cart cart) => CheckoutController(cart: cart, analytics: analytics);
+
+  setUp(() => analytics = RecordingAnalytics());
 
   test('CHK-101 a line total is the unit price times the quantity', () {
     final line = demoCart.items.firstWhere((item) => item.id == 'case');
@@ -39,5 +43,14 @@ void main() {
   test('CHK-103 delivery is free from SAR 200.00', () {
     expect(checkoutFor(cartOf(const Money.sar(200))).delivery, Money.zero);
     expect(checkoutFor(demoCart).delivery, Money.zero);
+  });
+
+  test('CHK-104 placing the order sends order_placed once, with total and item_count', () {
+    final checkout = checkoutFor(demoCart)
+      ..placeOrder()
+      ..placeOrder();
+    expect(checkout.orderPlaced, isTrue);
+    expect(analytics.names, ['order_placed']);
+    expect(analytics.events.single.fields, {'total': 253.0, 'item_count': 4});
   });
 }

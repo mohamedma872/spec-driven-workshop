@@ -64,8 +64,23 @@ class CheckoutScreen extends StatelessWidget {
             ),
           ],
         ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: FilledButton(
+              key: const Key('place-order'),
+              onPressed: controller.orderPlaced ? null : () => _placeOrder(context, strings),
+              child: Text(strings.placeOrder),
+            ),
+          ),
+        ),
       ),
     );
+  }
+
+  void _placeOrder(BuildContext context, AppStrings strings) {
+    controller.placeOrder();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(strings.orderPlaced)));
   }
 }
 

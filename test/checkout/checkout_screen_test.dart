@@ -1,4 +1,5 @@
 import 'package:demo_shop/src/shared/money.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fakes.dart';
@@ -24,5 +25,15 @@ void main() {
     await pumpShop(tester);
     expect(textIn('summary-delivery', 'Free'), findsOneWidget);
     expect(textIn('summary-total', 'SAR 253.00'), findsOneWidget);
+  });
+
+  testWidgets('CHK-104 Place order shows "Order placed" and disables the button', (tester) async {
+    final analytics = await pumpShop(tester);
+    await tester.tap(find.byKey(const Key('place-order')));
+    await tester.pump();
+
+    expect(find.text('Order placed'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('place-order'))).onPressed, isNull);
+    expect(analytics.names, ['order_placed']);
   });
 }

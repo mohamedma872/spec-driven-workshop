@@ -36,6 +36,7 @@ class _DemoShopAppState extends State<DemoShopApp> {
   late Locale _locale = widget.initialLocale;
   late final CheckoutController _checkout = CheckoutController(
     cart: widget.cart,
+    analytics: widget.services.analytics,
   );
 
   @override

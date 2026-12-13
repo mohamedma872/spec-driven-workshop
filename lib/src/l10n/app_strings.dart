@@ -19,6 +19,8 @@ class AppStrings {
     required this.free,
     required this.total,
     required this.vatIncluded,
+    required this.placeOrder,
+    required this.orderPlaced,
   });
 
   final bool isArabic;
@@ -31,6 +33,8 @@ class AppStrings {
   final String free;
   final String total;
   final String vatIncluded;
+  final String placeOrder;
+  final String orderPlaced;
 
   /// `SAR 1,234.50` in English, `1,234.50 ر.س` in Arabic.
   String money(Money amount) =>
@@ -50,6 +54,8 @@ class AppStrings {
     free: 'Free',
     total: 'Total',
     vatIncluded: 'Includes VAT (15%)',
+    placeOrder: 'Place order',
+    orderPlaced: 'Order placed',
   );
 
   static const arabic = AppStrings(
@@ -63,5 +69,7 @@ class AppStrings {
     free: 'مجاني',
     total: 'الإجمالي',
     vatIncluded: 'شامل ضريبة القيمة المضافة (15%)',
+    placeOrder: 'تأكيد الطلب',
+    orderPlaced: 'تم تأكيد الطلب',
   );
 }
