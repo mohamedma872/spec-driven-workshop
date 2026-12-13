@@ -8,7 +8,7 @@ flowchart LR
   classDef t fill:#0D9488,stroke:#5EEAD4,color:#fff
 ```
 
-- [ ] **T1 · CPN-101** Coupon field and Apply, disabled while blank, 20 characters at most. Texts: couponField, apply.
+- [x] **T1 · CPN-101** Coupon field and Apply, disabled while blank, 20 characters at most. Texts: couponField, apply.
 - [ ] **T2 · CPN-102, CPN-103, CPN-107** Apply a valid code: trimmed code, waiting state, Discount line, new total,
       applied code with Remove; Remove brings back the empty field. Texts: discount, couponApplied, remove.
 - [ ] **T3 · CPN-104, CPN-105, CPN-110** Rejected codes: the message under the field, the total unchanged,

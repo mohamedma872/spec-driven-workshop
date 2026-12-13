@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_strings.dart';
 import 'checkout_controller.dart';
+import 'coupon_section.dart';
 
-/// The checkout screen. Spec: specs/checkout/spec.md.
+/// The checkout screen. Specs: specs/checkout/spec.md and specs/coupon/spec.md.
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({
     super.key,
@@ -46,6 +47,8 @@ class CheckoutScreen extends StatelessWidget {
                 trailing: Text(strings.money(item.lineTotal)),
               ),
             const Divider(height: 32),
+            CouponSection(controller: controller),
+            const SizedBox(height: 16),
             _SummaryRow(
               key: const Key('summary-subtotal'),
               label: strings.subtotal,

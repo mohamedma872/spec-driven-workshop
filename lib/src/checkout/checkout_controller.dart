@@ -4,7 +4,8 @@ import '../cart/cart.dart';
 import '../shared/analytics.dart';
 import '../shared/money.dart';
 
-/// The state and rules of the checkout screen. Spec: specs/checkout/spec.md.
+/// The state and rules of the checkout screen.
+/// Specs: specs/checkout/spec.md (CHK) and specs/coupon/spec.md (CPN).
 ///
 /// The screen only draws what this class says. Every rule lives here,
 /// so it can be tested without a widget.
@@ -44,4 +45,24 @@ class CheckoutController extends ChangeNotifier {
     });
     notifyListeners();
   }
+
+  // ---------------------------------------------------------------- coupon
+
+  /// CPN-101: the field takes 20 characters at most.
+  static const couponMaxLength = 20;
+
+  String _couponInput = '';
+
+  String get couponInput => _couponInput;
+
+  /// CPN-101: Apply is enabled only when the field holds more than spaces.
+  bool get canApplyCoupon => _couponInput.trim().isNotEmpty;
+
+  void onCouponChanged(String text) {
+    _couponInput = text;
+    notifyListeners();
+  }
+
+  /// CPN-102: built in T2.
+  Future<void> applyCoupon() async {}
 }

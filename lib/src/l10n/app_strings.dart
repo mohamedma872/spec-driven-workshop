@@ -22,6 +22,8 @@ class AppStrings {
     required this.vatIncluded,
     required this.placeOrder,
     required this.orderPlaced,
+    required this.couponField,
+    required this.apply,
   });
 
   final bool isArabic;
@@ -39,6 +41,10 @@ class AppStrings {
   final String vatIncluded;
   final String placeOrder;
   final String orderPlaced;
+
+  // Coupon: specs/coupon/spec.md, Texts table
+  final String couponField;
+  final String apply;
 
   /// `SAR 1,234.50` in English, `1,234.50 ر.س` in Arabic.
   String money(Money amount) =>
@@ -61,6 +67,8 @@ class AppStrings {
     vatIncluded: 'Includes VAT (15%)',
     placeOrder: 'Place order',
     orderPlaced: 'Order placed',
+    couponField: 'Coupon code',
+    apply: 'Apply',
   );
 
   static const arabic = AppStrings(
@@ -77,5 +85,7 @@ class AppStrings {
     vatIncluded: 'شامل ضريبة القيمة المضافة (15%)',
     placeOrder: 'تأكيد الطلب',
     orderPlaced: 'تم تأكيد الطلب',
+    couponField: 'رمز الكوبون',
+    apply: 'تطبيق',
   );
 }
