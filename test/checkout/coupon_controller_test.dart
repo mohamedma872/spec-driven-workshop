@@ -139,4 +139,45 @@ void main() {
   test('CPN-106 the app waits 10 seconds by default', () {
     expect(checkout().couponTimeout, const Duration(seconds: 10));
   });
+
+  test('CPN-109 an applied coupon sends coupon_applied with discount_amount', () async {
+    await applied('WELCOME25');
+    expect(analytics.names, ['coupon_applied']);
+    expect(analytics.events.single.fields, {'discount_amount': 25.0});
+  });
+
+  test('CPN-109 a rejected coupon sends coupon_rejected with its reason', () async {
+    final answers = <String, Future<CouponResult> Function()>{
+      'expired': () async => const CouponRejected(CouponRejectReason.expired),
+      'invalid': () async => const CouponRejected(CouponRejectReason.alreadyUsed),
+      'network': () async => throw const CouponNetworkException(),
+    };
+    for (final MapEntry(key: reason, value: answer) in answers.entries) {
+      analytics.events.clear();
+      api.answer = (code, subtotal) => answer();
+      await applied('CODE1');
+      expect(analytics.events.single.name, 'coupon_rejected');
+      expect(analytics.events.single.fields, {'reason': reason});
+    }
+  });
+
+  test('CPN-109 the coupon code is never sent', () async {
+    api.answer = (code, subtotal) async => const CouponAccepted(code: 'SECRET42', discount: Money.sar(5));
+    final c = await applied('secret42')
+      ..placeOrder();
+    for (final event in analytics.events) {
+      for (final value in event.fields.values) {
+        expect('$value'.toUpperCase(), isNot(contains('SECRET42')), reason: '$event');
+      }
+    }
+    expect(c.orderPlaced, isTrue);
+  });
+
+  test('CPN-109 CHK-104 order_placed sends the total after the discount', () async {
+    final c = await applied('WELCOME25')
+      ..placeOrder();
+    expect(analytics.events.last.name, 'order_placed');
+    expect(analytics.events.last.fields['total'], 228.0);
+    expect(c.total, const Money.sar(228));
+  });
 }

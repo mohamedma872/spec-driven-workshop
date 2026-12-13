@@ -121,12 +121,19 @@ class CheckoutController extends ChangeNotifier {
       case CouponAccepted():
         _coupon = result;
         _couponInput = '';
+        // CPN-109: the amount only, never the code.
+        _analytics.log('coupon_applied', {'discount_amount': result.discount.inSar});
       case CouponRejected(:final reason):
         // The total and the typed code stay as they are.
         _couponError = reason == CouponRejectReason.expired ? CouponError.expired : CouponError.invalid;
       case null:
         // CPN-106: the total and the typed code stay as they are.
         _couponError = CouponError.network;
+    }
+    final error = _couponError;
+    if (error != null) {
+      // CPN-109: reason is expired, invalid or network, the names of CouponError.
+      _analytics.log('coupon_rejected', {'reason': error.name});
     }
     notifyListeners();
   }

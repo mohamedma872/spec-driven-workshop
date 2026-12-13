@@ -15,4 +15,4 @@ flowchart LR
       the message cleared on the next change. Texts: couponExpired, couponInvalid.
 - [x] **T4 · CPN-106** Network failure and the 10-second limit; the typed code is kept. Text: couponFailed.
 - [x] **T5 · CPN-108** Arabic and right to left: widget test of the Arabic texts and the layout.
-- [ ] **T6 · CPN-109** Analytics: `coupon_applied` and `coupon_rejected`, never the code; `order_placed` total after the discount.
+- [x] **T6 · CPN-109** Analytics: `coupon_applied` and `coupon_rejected`, never the code; `order_placed` total after the discount.
