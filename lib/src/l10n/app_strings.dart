@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../shared/money.dart';
+
 /// Every text the customer sees, in English and Arabic.
 ///
 /// To add a text: add a field here, then fill it in [english] and [arabic].
@@ -10,11 +12,19 @@ class AppStrings {
     required this.isArabic,
     required this.appTitle,
     required this.checkoutTitle,
+    required this.orderSummary,
+    required this.quantity,
   });
 
   final bool isArabic;
   final String appTitle;
   final String checkoutTitle;
+  final String orderSummary;
+  final String quantity;
+
+  /// `SAR 1,234.50` in English, `1,234.50 ر.س` in Arabic.
+  String money(Money amount) =>
+      isArabic ? '${amount.format()} ر.س' : 'SAR ${amount.format()}';
 
   static AppStrings of(BuildContext context) =>
       Localizations.localeOf(context).languageCode == 'ar' ? arabic : english;
@@ -23,11 +33,15 @@ class AppStrings {
     isArabic: false,
     appTitle: 'Demo Shop',
     checkoutTitle: 'Checkout',
+    orderSummary: 'Order summary',
+    quantity: 'Qty',
   );
 
   static const arabic = AppStrings(
     isArabic: true,
     appTitle: 'متجر تجريبي',
     checkoutTitle: 'إتمام الشراء',
+    orderSummary: 'ملخص الطلب',
+    quantity: 'الكمية',
   );
 }

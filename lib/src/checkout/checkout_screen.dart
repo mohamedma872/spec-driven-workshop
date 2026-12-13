@@ -17,6 +17,7 @@ class CheckoutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final theme = Theme.of(context);
 
     return ListenableBuilder(
       listenable: controller,
@@ -27,6 +28,16 @@ class CheckoutScreen extends StatelessWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Text(strings.orderSummary, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            for (final item in controller.cart.items)
+              ListTile(
+                key: Key('item-${item.id}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(item.name(strings)),
+                subtitle: Text('${strings.quantity} ${item.quantity}'),
+                trailing: Text(strings.money(item.lineTotal)),
+              ),
           ],
         ),
       ),
