@@ -87,4 +87,30 @@ void main() {
     expect(c.total, const Money.sar(253));
     expect(c.couponInput, isEmpty);
   });
+
+  test('CPN-104 an expired code shows the expired message and keeps the total', () async {
+    api.answer = (code, subtotal) async => const CouponRejected(CouponRejectReason.expired);
+    final c = await applied('EXPIRED15');
+    expect(c.couponError, CouponError.expired);
+    expect(c.appliedCouponCode, isNull);
+    expect(c.total, const Money.sar(253));
+    expect(c.couponInput, 'EXPIRED15');
+  });
+
+  test('CPN-105 an unknown or already used code shows the invalid message and keeps the total', () async {
+    for (final reason in [CouponRejectReason.unknown, CouponRejectReason.alreadyUsed]) {
+      api.answer = (code, subtotal) async => CouponRejected(reason);
+      final c = await applied('NOPE');
+      expect(c.couponError, CouponError.invalid, reason: '$reason');
+      expect(c.total, const Money.sar(253));
+    }
+  });
+
+  test('CPN-110 changing the code clears the message', () async {
+    api.answer = (code, subtotal) async => const CouponRejected(CouponRejectReason.unknown);
+    final c = await applied('NOPE');
+    expect(c.couponError, isNotNull);
+    c.onCouponChanged('NOPE2');
+    expect(c.couponError, isNull);
+  });
 }

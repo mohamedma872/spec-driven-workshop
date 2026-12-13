@@ -14,6 +14,13 @@ class CouponSection extends StatefulWidget {
 }
 
 class _CouponSectionState extends State<CouponSection> {
+  /// CPN-104, CPN-105: shown under the field.
+  static String? _errorText(AppStrings strings, CouponError? error) => switch (error) {
+        CouponError.expired => strings.couponExpired,
+        CouponError.invalid => strings.couponInvalid,
+        null => null,
+      };
+
   final _text = TextEditingController();
 
   @override
@@ -65,6 +72,8 @@ class _CouponSectionState extends State<CouponSection> {
               labelText: strings.couponField,
               border: const OutlineInputBorder(),
               counterText: '',
+              errorText: _errorText(strings, controller.couponError),
+              errorMaxLines: 2,
             ),
             onChanged: controller.onCouponChanged,
             onSubmitted: (_) => _apply(),

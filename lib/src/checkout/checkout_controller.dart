@@ -5,6 +5,9 @@ import '../coupons/coupon_api.dart';
 import '../shared/analytics.dart';
 import '../shared/money.dart';
 
+/// Why a coupon was not applied. CPN-104, CPN-105.
+enum CouponError { expired, invalid }
+
 /// The state and rules of the checkout screen.
 /// Specs: specs/checkout/spec.md (CHK) and specs/coupon/spec.md (CPN).
 ///
@@ -63,6 +66,7 @@ class CheckoutController extends ChangeNotifier {
   String _couponInput = '';
   bool _applyingCoupon = false;
   CouponAccepted? _coupon;
+  CouponError? _couponError;
   bool _disposed = false;
 
   String get couponInput => _couponInput;
@@ -75,12 +79,16 @@ class CheckoutController extends ChangeNotifier {
 
   Money get discount => _coupon?.discount ?? Money.zero;
 
+  /// CPN-104, CPN-105: the message to show under the field, or null.
+  CouponError? get couponError => _couponError;
+
   /// CPN-101: Apply is enabled only when the field holds more than spaces.
   /// CPN-102, CPN-103: and not while waiting, or while a coupon is applied.
   bool get canApplyCoupon => _couponInput.trim().isNotEmpty && !_applyingCoupon && _coupon == null;
 
   void onCouponChanged(String text) {
     _couponInput = text;
+    _couponError = null; // CPN-110
     notifyListeners();
   }
 
@@ -88,6 +96,7 @@ class CheckoutController extends ChangeNotifier {
   Future<void> applyCoupon() async {
     if (!canApplyCoupon) return;
     _applyingCoupon = true;
+    _couponError = null;
     notifyListeners();
 
     final result = await _couponApi.validate(code: _couponInput.trim(), subtotal: subtotal);
@@ -97,8 +106,9 @@ class CheckoutController extends ChangeNotifier {
       case CouponAccepted():
         _coupon = result;
         _couponInput = '';
-      case CouponRejected():
-        break;
+      case CouponRejected(:final reason):
+        // The total and the typed code stay as they are.
+        _couponError = reason == CouponRejectReason.expired ? CouponError.expired : CouponError.invalid;
     }
     notifyListeners();
   }

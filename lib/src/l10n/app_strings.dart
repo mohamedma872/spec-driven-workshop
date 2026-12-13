@@ -27,6 +27,8 @@ class AppStrings {
     required this.remove,
     required this.discount,
     required this.couponAppliedPattern,
+    required this.couponExpired,
+    required this.couponInvalid,
   });
 
   final bool isArabic;
@@ -56,6 +58,9 @@ class AppStrings {
 
   String couponApplied(String code) => couponAppliedPattern.replaceAll('{code}', code);
 
+  final String couponExpired;
+  final String couponInvalid;
+
   /// `SAR 1,234.50` in English, `1,234.50 ر.س` in Arabic.
   String money(Money amount) =>
       isArabic ? '${amount.format()} ر.س' : 'SAR ${amount.format()}';
@@ -82,6 +87,8 @@ class AppStrings {
     remove: 'Remove',
     discount: 'Discount',
     couponAppliedPattern: 'Coupon {code} applied',
+    couponExpired: 'This coupon has expired',
+    couponInvalid: 'This code is not valid',
   );
 
   static const arabic = AppStrings(
@@ -103,5 +110,7 @@ class AppStrings {
     remove: 'إزالة',
     discount: 'الخصم',
     couponAppliedPattern: 'تم تطبيق الكوبون {code}',
+    couponExpired: 'انتهت صلاحية هذا الكوبون',
+    couponInvalid: 'هذا الرمز غير صالح',
   );
 }

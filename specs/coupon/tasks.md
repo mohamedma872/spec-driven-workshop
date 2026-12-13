@@ -11,7 +11,7 @@ flowchart LR
 - [x] **T1 · CPN-101** Coupon field and Apply, disabled while blank, 20 characters at most. Texts: couponField, apply.
 - [x] **T2 · CPN-102, CPN-103, CPN-107** Apply a valid code: trimmed code, waiting state, Discount line, new total,
       applied code with Remove; Remove brings back the empty field. Texts: discount, couponApplied, remove.
-- [ ] **T3 · CPN-104, CPN-105, CPN-110** Rejected codes: the message under the field, the total unchanged,
+- [x] **T3 · CPN-104, CPN-105, CPN-110** Rejected codes: the message under the field, the total unchanged,
       the message cleared on the next change. Texts: couponExpired, couponInvalid.
 - [ ] **T4 · CPN-106** Network failure and the 10-second limit; the typed code is kept. Text: couponFailed.
 - [ ] **T5 · CPN-108** Arabic and right to left: widget test of the Arabic texts and the layout.

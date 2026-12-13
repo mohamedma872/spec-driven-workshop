@@ -82,4 +82,32 @@ void main() {
     expect(tester.widget<TextField>(_field).controller!.text, isEmpty);
     expect(_applyEnabled(tester), isFalse);
   });
+
+  testWidgets('CPN-104 shows "This coupon has expired" under the field and keeps the total', (tester) async {
+    await pumpShop(tester);
+    await _applyCode(tester, 'EXPIRED15');
+
+    final message = find.text('This coupon has expired');
+    expect(message, findsOneWidget);
+    expect(tester.getTopLeft(message).dy, greaterThan(tester.getTopLeft(find.text('Coupon code')).dy));
+    expect(textIn('summary-total', 'SAR 253.00'), findsOneWidget);
+    expect(find.byKey(const Key('summary-discount')), findsNothing);
+  });
+
+  testWidgets('CPN-105 shows "This code is not valid" for an unknown or used code', (tester) async {
+    await pumpShop(tester);
+    for (final code in ['USED20', 'NOSUCHCODE']) {
+      await _applyCode(tester, code);
+      expect(find.text('This code is not valid'), findsOneWidget, reason: code);
+      expect(textIn('summary-total', 'SAR 253.00'), findsOneWidget);
+    }
+  });
+
+  testWidgets('CPN-110 typing again hides the message', (tester) async {
+    await pumpShop(tester);
+    await _applyCode(tester, 'EXPIRED15');
+    await tester.enterText(_field, 'EXPIRED1');
+    await tester.pump();
+    expect(find.text('This coupon has expired'), findsNothing);
+  });
 }
