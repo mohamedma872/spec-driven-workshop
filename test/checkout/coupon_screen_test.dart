@@ -110,4 +110,27 @@ void main() {
     await tester.pump();
     expect(find.text('This coupon has expired'), findsNothing);
   });
+
+  testWidgets('CPN-106 a network failure shows the failure message and keeps the typed code', (tester) async {
+    await pumpShop(tester);
+    await _applyCode(tester, 'OFFLINE');
+
+    expect(find.text("Couldn't apply the coupon. Try again."), findsOneWidget);
+    expect(tester.widget<TextField>(_field).controller!.text, 'OFFLINE');
+    expect(textIn('summary-total', 'SAR 253.00'), findsOneWidget);
+  });
+
+  testWidgets('CPN-106 after 10 seconds without an answer, shows the failure message', (tester) async {
+    await pumpShop(tester, couponApi: StubCouponApi((code, subtotal) => Completer<CouponResult>().future));
+    await tester.enterText(_field, 'WELCOME25');
+    await tester.pump();
+    await tester.tap(_apply);
+    await tester.pump(const Duration(seconds: 9));
+    expect(find.byKey(const Key('coupon-progress')), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't apply the coupon. Try again."), findsOneWidget);
+    expect(tester.widget<TextField>(_field).controller!.text, 'WELCOME25');
+  });
 }

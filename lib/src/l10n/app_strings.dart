@@ -29,6 +29,7 @@ class AppStrings {
     required this.couponAppliedPattern,
     required this.couponExpired,
     required this.couponInvalid,
+    required this.couponFailed,
   });
 
   final bool isArabic;
@@ -60,6 +61,7 @@ class AppStrings {
 
   final String couponExpired;
   final String couponInvalid;
+  final String couponFailed;
 
   /// `SAR 1,234.50` in English, `1,234.50 ر.س` in Arabic.
   String money(Money amount) =>
@@ -89,6 +91,7 @@ class AppStrings {
     couponAppliedPattern: 'Coupon {code} applied',
     couponExpired: 'This coupon has expired',
     couponInvalid: 'This code is not valid',
+    couponFailed: "Couldn't apply the coupon. Try again.",
   );
 
   static const arabic = AppStrings(
@@ -112,5 +115,6 @@ class AppStrings {
     couponAppliedPattern: 'تم تطبيق الكوبون {code}',
     couponExpired: 'انتهت صلاحية هذا الكوبون',
     couponInvalid: 'هذا الرمز غير صالح',
+    couponFailed: 'تعذّر تطبيق الكوبون. حاول مرة أخرى.',
   );
 }

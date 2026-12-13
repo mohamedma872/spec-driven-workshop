@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../cart/cart.dart';
@@ -5,8 +7,8 @@ import '../coupons/coupon_api.dart';
 import '../shared/analytics.dart';
 import '../shared/money.dart';
 
-/// Why a coupon was not applied. CPN-104, CPN-105.
-enum CouponError { expired, invalid }
+/// Why a coupon was not applied. CPN-104, CPN-105, CPN-106.
+enum CouponError { expired, invalid, network }
 
 /// The state and rules of the checkout screen.
 /// Specs: specs/checkout/spec.md (CHK) and specs/coupon/spec.md (CPN).
@@ -18,12 +20,16 @@ class CheckoutController extends ChangeNotifier {
     required this.cart,
     required Analytics analytics,
     required CouponApi couponApi,
+    this.couponTimeout = const Duration(seconds: 10),
   })  : _analytics = analytics,
         _couponApi = couponApi;
 
   final Cart cart;
   final Analytics _analytics;
   final CouponApi _couponApi;
+
+  /// CPN-106: how long to wait for the coupon service. Tests may pass a shorter time.
+  final Duration couponTimeout;
 
   /// CHK-103: delivery costs SAR 15.00, and is free from SAR 200.00.
   static const deliveryFee = Money.sar(15);
@@ -99,7 +105,16 @@ class CheckoutController extends ChangeNotifier {
     _couponError = null;
     notifyListeners();
 
-    final result = await _couponApi.validate(code: _couponInput.trim(), subtotal: subtotal);
+    CouponResult? result;
+    try {
+      result = await _couponApi
+          .validate(code: _couponInput.trim(), subtotal: subtotal)
+          .timeout(couponTimeout); // CPN-106: a later answer is ignored.
+    } on TimeoutException {
+      result = null;
+    } on CouponNetworkException {
+      result = null;
+    }
     if (_disposed) return;
     _applyingCoupon = false;
     switch (result) {
@@ -109,6 +124,9 @@ class CheckoutController extends ChangeNotifier {
       case CouponRejected(:final reason):
         // The total and the typed code stay as they are.
         _couponError = reason == CouponRejectReason.expired ? CouponError.expired : CouponError.invalid;
+      case null:
+        // CPN-106: the total and the typed code stay as they are.
+        _couponError = CouponError.network;
     }
     notifyListeners();
   }

@@ -13,6 +13,6 @@ flowchart LR
       applied code with Remove; Remove brings back the empty field. Texts: discount, couponApplied, remove.
 - [x] **T3 · CPN-104, CPN-105, CPN-110** Rejected codes: the message under the field, the total unchanged,
       the message cleared on the next change. Texts: couponExpired, couponInvalid.
-- [ ] **T4 · CPN-106** Network failure and the 10-second limit; the typed code is kept. Text: couponFailed.
+- [x] **T4 · CPN-106** Network failure and the 10-second limit; the typed code is kept. Text: couponFailed.
 - [ ] **T5 · CPN-108** Arabic and right to left: widget test of the Arabic texts and the layout.
 - [ ] **T6 · CPN-109** Analytics: `coupon_applied` and `coupon_rejected`, never the code; `order_placed` total after the discount.

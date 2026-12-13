@@ -14,8 +14,8 @@ void main() {
   late RecordingAnalytics analytics;
   late StubCouponApi api;
 
-  CheckoutController checkout({Cart cart = demoCart}) =>
-      CheckoutController(cart: cart, analytics: analytics, couponApi: api);
+  CheckoutController checkout({Cart cart = demoCart, Duration timeout = const Duration(seconds: 10)}) =>
+      CheckoutController(cart: cart, analytics: analytics, couponApi: api, couponTimeout: timeout);
 
   /// Types [code] and taps Apply.
   Future<CheckoutController> applied(String code, {Cart cart = demoCart}) async {
@@ -112,5 +112,31 @@ void main() {
     expect(c.couponError, isNotNull);
     c.onCouponChanged('NOPE2');
     expect(c.couponError, isNull);
+  });
+
+  test('CPN-106 a network failure shows the failure message and keeps the typed code', () async {
+    api.answer = (code, subtotal) async => throw const CouponNetworkException();
+    final c = await applied('WELCOME25');
+    expect(c.couponError, CouponError.network);
+    expect(c.couponInput, 'WELCOME25');
+    expect(c.total, const Money.sar(253));
+    expect(c.canApplyCoupon, isTrue);
+  });
+
+  test('CPN-106 no answer in time counts as a failure, and a late answer is ignored', () async {
+    final slow = Completer<CouponResult>();
+    api.answer = (code, subtotal) => slow.future;
+    final c = checkout(timeout: const Duration(milliseconds: 10))..onCouponChanged('WELCOME25');
+    await c.applyCoupon();
+    expect(c.couponError, CouponError.network);
+
+    slow.complete(_welcome25);
+    await Future<void>.delayed(Duration.zero);
+    expect(c.appliedCouponCode, isNull);
+    expect(c.total, const Money.sar(253));
+  });
+
+  test('CPN-106 the app waits 10 seconds by default', () {
+    expect(checkout().couponTimeout, const Duration(seconds: 10));
   });
 }

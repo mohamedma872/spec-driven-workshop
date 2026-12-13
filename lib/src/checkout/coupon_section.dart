@@ -14,10 +14,11 @@ class CouponSection extends StatefulWidget {
 }
 
 class _CouponSectionState extends State<CouponSection> {
-  /// CPN-104, CPN-105: shown under the field.
+  /// CPN-104, CPN-105, CPN-106: shown under the field.
   static String? _errorText(AppStrings strings, CouponError? error) => switch (error) {
         CouponError.expired => strings.couponExpired,
         CouponError.invalid => strings.couponInvalid,
+        CouponError.network => strings.couponFailed,
         null => null,
       };
 
