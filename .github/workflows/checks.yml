@@ -15,7 +15,9 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter analyze
+      # Infos (such as a newer Flutter marking an API as deprecated) are shown but do not fail the run.
+      # Warnings and errors still fail it.
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       # On a push this only reports. On a pull request every confirmed requirement needs a test.
       - name: Requirement IDs and their tests
