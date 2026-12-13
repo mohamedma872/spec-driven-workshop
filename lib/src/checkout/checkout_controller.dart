@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../cart/cart.dart';
+import '../coupons/coupon_api.dart';
 import '../shared/analytics.dart';
 import '../shared/money.dart';
 
@@ -10,10 +11,16 @@ import '../shared/money.dart';
 /// The screen only draws what this class says. Every rule lives here,
 /// so it can be tested without a widget.
 class CheckoutController extends ChangeNotifier {
-  CheckoutController({required this.cart, required Analytics analytics}) : _analytics = analytics;
+  CheckoutController({
+    required this.cart,
+    required Analytics analytics,
+    required CouponApi couponApi,
+  })  : _analytics = analytics,
+        _couponApi = couponApi;
 
   final Cart cart;
   final Analytics _analytics;
+  final CouponApi _couponApi;
 
   /// CHK-103: delivery costs SAR 15.00, and is free from SAR 200.00.
   static const deliveryFee = Money.sar(15);
@@ -28,9 +35,11 @@ class CheckoutController extends ChangeNotifier {
 
   Money get subtotal => cart.subtotal;
 
+  /// CHK-103. CPN-102: still decided by the subtotal before the discount (Q2).
   Money get delivery => subtotal >= freeDeliveryFrom ? Money.zero : deliveryFee;
 
-  Money get total => subtotal + delivery;
+  /// CPN-102: subtotal - discount + delivery.
+  Money get total => subtotal - discount + delivery;
 
   /// The VAT inside [total]: total × 15 / 115, rounded to the nearest halala.
   Money get vatIncluded => Money((total.halalas * vatPercent / (100 + vatPercent)).round());
@@ -52,17 +61,58 @@ class CheckoutController extends ChangeNotifier {
   static const couponMaxLength = 20;
 
   String _couponInput = '';
+  bool _applyingCoupon = false;
+  CouponAccepted? _coupon;
+  bool _disposed = false;
 
   String get couponInput => _couponInput;
 
+  /// CPN-102: true while the app waits for the coupon service.
+  bool get applyingCoupon => _applyingCoupon;
+
+  /// CPN-103: the code as the service returned it, or null when no coupon is applied.
+  String? get appliedCouponCode => _coupon?.code;
+
+  Money get discount => _coupon?.discount ?? Money.zero;
+
   /// CPN-101: Apply is enabled only when the field holds more than spaces.
-  bool get canApplyCoupon => _couponInput.trim().isNotEmpty;
+  /// CPN-102, CPN-103: and not while waiting, or while a coupon is applied.
+  bool get canApplyCoupon => _couponInput.trim().isNotEmpty && !_applyingCoupon && _coupon == null;
 
   void onCouponChanged(String text) {
     _couponInput = text;
     notifyListeners();
   }
 
-  /// CPN-102: built in T2.
-  Future<void> applyCoupon() async {}
+  /// CPN-102: sends the trimmed code (Q3) and applies the answer.
+  Future<void> applyCoupon() async {
+    if (!canApplyCoupon) return;
+    _applyingCoupon = true;
+    notifyListeners();
+
+    final result = await _couponApi.validate(code: _couponInput.trim(), subtotal: subtotal);
+    if (_disposed) return;
+    _applyingCoupon = false;
+    switch (result) {
+      case CouponAccepted():
+        _coupon = result;
+        _couponInput = '';
+      case CouponRejected():
+        break;
+    }
+    notifyListeners();
+  }
+
+  /// CPN-107
+  void removeCoupon() {
+    _coupon = null;
+    _couponInput = '';
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }

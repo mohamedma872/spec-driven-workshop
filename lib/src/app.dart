@@ -37,6 +37,7 @@ class _DemoShopAppState extends State<DemoShopApp> {
   late final CheckoutController _checkout = CheckoutController(
     cart: widget.cart,
     analytics: widget.services.analytics,
+    couponApi: widget.services.couponApi,
   );
 
   @override

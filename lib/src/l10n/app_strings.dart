@@ -24,6 +24,9 @@ class AppStrings {
     required this.orderPlaced,
     required this.couponField,
     required this.apply,
+    required this.remove,
+    required this.discount,
+    required this.couponAppliedPattern,
   });
 
   final bool isArabic;
@@ -45,6 +48,13 @@ class AppStrings {
   // Coupon: specs/coupon/spec.md, Texts table
   final String couponField;
   final String apply;
+  final String remove;
+  final String discount;
+
+  /// Use [couponApplied]: `{code}` is replaced with the code.
+  final String couponAppliedPattern;
+
+  String couponApplied(String code) => couponAppliedPattern.replaceAll('{code}', code);
 
   /// `SAR 1,234.50` in English, `1,234.50 ر.س` in Arabic.
   String money(Money amount) =>
@@ -69,6 +79,9 @@ class AppStrings {
     orderPlaced: 'Order placed',
     couponField: 'Coupon code',
     apply: 'Apply',
+    remove: 'Remove',
+    discount: 'Discount',
+    couponAppliedPattern: 'Coupon {code} applied',
   );
 
   static const arabic = AppStrings(
@@ -87,5 +100,8 @@ class AppStrings {
     orderPlaced: 'تم تأكيد الطلب',
     couponField: 'رمز الكوبون',
     apply: 'تطبيق',
+    remove: 'إزالة',
+    discount: 'الخصم',
+    couponAppliedPattern: 'تم تطبيق الكوبون {code}',
   );
 }

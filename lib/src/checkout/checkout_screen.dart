@@ -54,6 +54,12 @@ class CheckoutScreen extends StatelessWidget {
               label: strings.subtotal,
               value: strings.money(controller.subtotal),
             ),
+            if (!controller.discount.isZero)
+              _SummaryRow(
+                key: const Key('summary-discount'),
+                label: strings.discount,
+                value: '-${strings.money(controller.discount)}',
+              ),
             _SummaryRow(
               key: const Key('summary-delivery'),
               label: strings.delivery,

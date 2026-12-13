@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
 import 'checkout_controller.dart';
 
-/// The coupon field and Apply. Spec: specs/coupon/spec.md.
+/// The coupon field and Apply, or the applied coupon and Remove. Spec: specs/coupon/spec.md.
 class CouponSection extends StatefulWidget {
   const CouponSection({super.key, required this.controller});
 
@@ -22,12 +22,34 @@ class _CouponSectionState extends State<CouponSection> {
     super.dispose();
   }
 
-  Future<void> _apply() => widget.controller.applyCoupon();
+  Future<void> _apply() async {
+    await widget.controller.applyCoupon();
+    // CPN-107: once applied, the field is empty when it comes back after Remove.
+    if (mounted && widget.controller.appliedCouponCode != null) _text.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final controller = widget.controller;
+    final applied = controller.appliedCouponCode;
+
+    // CPN-103
+    if (applied != null) {
+      return Row(
+        key: const Key('coupon-applied'),
+        children: [
+          const Icon(Icons.local_offer_outlined),
+          const SizedBox(width: 8),
+          Expanded(child: Text(strings.couponApplied(applied))),
+          TextButton(
+            key: const Key('coupon-remove'),
+            onPressed: controller.removeCoupon,
+            child: Text(strings.remove),
+          ),
+        ],
+      );
+    }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,6 +58,7 @@ class _CouponSectionState extends State<CouponSection> {
           child: TextField(
             key: const Key('coupon-field'),
             controller: _text,
+            enabled: !controller.applyingCoupon,
             maxLength: CheckoutController.couponMaxLength,
             textCapitalization: TextCapitalization.characters,
             decoration: InputDecoration(
@@ -44,6 +67,7 @@ class _CouponSectionState extends State<CouponSection> {
               counterText: '',
             ),
             onChanged: controller.onCouponChanged,
+            onSubmitted: (_) => _apply(),
           ),
         ),
         const SizedBox(width: 8),
@@ -52,7 +76,13 @@ class _CouponSectionState extends State<CouponSection> {
           child: FilledButton.tonal(
             key: const Key('coupon-apply'),
             onPressed: controller.canApplyCoupon ? _apply : null,
-            child: Text(strings.apply),
+            child: controller.applyingCoupon
+                ? const SizedBox.square(
+                    key: Key('coupon-progress'),
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(strings.apply),
           ),
         ),
       ],

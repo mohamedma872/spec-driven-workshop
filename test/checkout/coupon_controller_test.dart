@@ -1,16 +1,33 @@
+import 'dart:async';
+
 import 'package:demo_shop/src/cart/cart.dart';
 import 'package:demo_shop/src/checkout/checkout_controller.dart';
+import 'package:demo_shop/src/coupons/coupon_api.dart';
+import 'package:demo_shop/src/shared/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fakes.dart';
 
+const _welcome25 = CouponAccepted(code: 'WELCOME25', discount: Money.sar(25));
+
 void main() {
   late RecordingAnalytics analytics;
+  late StubCouponApi api;
 
   CheckoutController checkout({Cart cart = demoCart}) =>
-      CheckoutController(cart: cart, analytics: analytics);
+      CheckoutController(cart: cart, analytics: analytics, couponApi: api);
 
-  setUp(() => analytics = RecordingAnalytics());
+  /// Types [code] and taps Apply.
+  Future<CheckoutController> applied(String code, {Cart cart = demoCart}) async {
+    final c = checkout(cart: cart)..onCouponChanged(code);
+    await c.applyCoupon();
+    return c;
+  }
+
+  setUp(() {
+    analytics = RecordingAnalytics();
+    api = StubCouponApi((code, subtotal) async => _welcome25);
+  });
 
   test('CPN-101 Apply is disabled while the code is empty or only spaces', () {
     final c = checkout();
@@ -19,5 +36,55 @@ void main() {
     expect(c.canApplyCoupon, isFalse);
     c.onCouponChanged('SAVE10');
     expect(c.canApplyCoupon, isTrue);
+  });
+
+  test('CPN-102 sends the code without spaces at either end', () async {
+    await applied('  welcome25 ');
+    expect(api.calls, ['welcome25']);
+  });
+
+  test('CPN-102 a valid code gives the discount, the new total and the new VAT', () async {
+    final c = await applied('WELCOME25');
+    expect(c.discount, const Money.sar(25));
+    expect(c.total, const Money.sar(228));
+    expect(c.vatIncluded, const Money.sar(29, 74));
+  });
+
+  test('CPN-102 delivery is still decided by the subtotal before the discount', () async {
+    final c = await applied('WELCOME25', cart: cartOf(const Money.sar(210)));
+    expect(c.delivery, Money.zero);
+    expect(c.total, const Money.sar(185));
+  });
+
+  test('CPN-102 while waiting for the answer, Apply is disabled', () async {
+    final answer = Completer<CouponResult>();
+    api.answer = (code, subtotal) => answer.future;
+    final c = checkout()..onCouponChanged('WELCOME25');
+
+    final applying = c.applyCoupon();
+    expect(c.applyingCoupon, isTrue);
+    expect(c.canApplyCoupon, isFalse);
+
+    answer.complete(_welcome25);
+    await applying;
+    expect(c.applyingCoupon, isFalse);
+  });
+
+  test('CPN-103 while a coupon is applied, no other coupon can be applied', () async {
+    final c = await applied('WELCOME25');
+    expect(c.appliedCouponCode, 'WELCOME25');
+    c.onCouponChanged('SAVE10');
+    expect(c.canApplyCoupon, isFalse);
+    await c.applyCoupon();
+    expect(api.calls, ['WELCOME25']);
+  });
+
+  test('CPN-107 Remove gives back the total without the discount', () async {
+    final c = await applied('WELCOME25')
+      ..removeCoupon();
+    expect(c.appliedCouponCode, isNull);
+    expect(c.discount, Money.zero);
+    expect(c.total, const Money.sar(253));
+    expect(c.couponInput, isEmpty);
   });
 }

@@ -1,5 +1,6 @@
 import 'package:demo_shop/src/cart/cart.dart';
 import 'package:demo_shop/src/checkout/checkout_controller.dart';
+import 'package:demo_shop/src/coupons/coupon_api.dart';
 import 'package:demo_shop/src/shared/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,7 +9,8 @@ import '../support/fakes.dart';
 void main() {
   late RecordingAnalytics analytics;
 
-  CheckoutController checkoutFor(Cart cart) => CheckoutController(cart: cart, analytics: analytics);
+  CheckoutController checkoutFor(Cart cart) =>
+      CheckoutController(cart: cart, analytics: analytics, couponApi: const FakeCouponApi());
 
   setUp(() => analytics = RecordingAnalytics());
 
