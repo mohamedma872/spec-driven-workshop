@@ -1,0 +1,22 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      # On a push this only reports. On a pull request every confirmed requirement needs a test.
+      - name: Requirement IDs and their tests
+        run: dart run tool/trace.dart ${{ github.event_name == 'pull_request' && '--strict' || '' }}
