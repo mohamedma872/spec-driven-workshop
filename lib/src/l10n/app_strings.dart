@@ -11,6 +11,7 @@ class AppStrings {
   const AppStrings({
     required this.isArabic,
     required this.appTitle,
+    required this.otherLanguage,
     required this.checkoutTitle,
     required this.orderSummary,
     required this.quantity,
@@ -25,6 +26,9 @@ class AppStrings {
 
   final bool isArabic;
   final String appTitle;
+
+  /// The label of the button that switches to the other language.
+  final String otherLanguage;
   final String checkoutTitle;
   final String orderSummary;
   final String quantity;
@@ -46,6 +50,7 @@ class AppStrings {
   static const english = AppStrings(
     isArabic: false,
     appTitle: 'Demo Shop',
+    otherLanguage: 'العربية',
     checkoutTitle: 'Checkout',
     orderSummary: 'Order summary',
     quantity: 'Qty',
@@ -61,6 +66,7 @@ class AppStrings {
   static const arabic = AppStrings(
     isArabic: true,
     appTitle: 'متجر تجريبي',
+    otherLanguage: 'English',
     checkoutTitle: 'إتمام الشراء',
     orderSummary: 'ملخص الطلب',
     quantity: 'الكمية',

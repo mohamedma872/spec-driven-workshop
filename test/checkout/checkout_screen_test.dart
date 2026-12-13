@@ -36,4 +36,25 @@ void main() {
     expect(tester.widget<FilledButton>(find.byKey(const Key('place-order'))).onPressed, isNull);
     expect(analytics.names, ['order_placed']);
   });
+
+  testWidgets('CHK-105 in Arabic, shows the Arabic texts right to left', (tester) async {
+    await pumpShop(tester, locale: const Locale('ar'));
+    expect(find.text('إتمام الشراء'), findsOneWidget);
+    expect(textIn('summary-total', 'الإجمالي'), findsOneWidget);
+    expect(textIn('summary-total', '253.00 ر.س'), findsOneWidget);
+    expect(textIn('summary-delivery', 'مجاني'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.byType(ListView))), TextDirection.rtl);
+  });
+
+  testWidgets('CHK-105 the language button switches to Arabic and back', (tester) async {
+    await pumpShop(tester);
+    await tester.tap(find.byKey(const Key('switch-language')));
+    await tester.pumpAndSettle();
+    expect(find.text('تأكيد الطلب'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('switch-language')));
+    await tester.pumpAndSettle();
+    expect(find.text('Place order'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.byType(ListView))), TextDirection.ltr);
+  });
 }

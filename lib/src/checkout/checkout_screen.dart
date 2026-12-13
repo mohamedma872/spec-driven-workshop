@@ -24,6 +24,13 @@ class CheckoutScreen extends StatelessWidget {
       builder: (context, _) => Scaffold(
         appBar: AppBar(
           title: Text(strings.checkoutTitle),
+          actions: [
+            TextButton(
+              key: const Key('switch-language'),
+              onPressed: onSwitchLanguage,
+              child: Text(strings.otherLanguage),
+            ),
+          ],
         ),
         body: ListView(
           padding: const EdgeInsets.all(16),
