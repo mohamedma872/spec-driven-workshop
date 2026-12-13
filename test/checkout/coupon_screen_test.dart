@@ -133,4 +133,25 @@ void main() {
     expect(find.text("Couldn't apply the coupon. Try again."), findsOneWidget);
     expect(tester.widget<TextField>(_field).controller!.text, 'WELCOME25');
   });
+
+  testWidgets('CPN-108 in Arabic, shows the coupon texts right to left', (tester) async {
+    await pumpShop(tester, locale: const Locale('ar'));
+    expect(find.text('رمز الكوبون'), findsOneWidget);
+    expect(find.text('تطبيق'), findsOneWidget);
+    expect(Directionality.of(tester.element(_field)), TextDirection.rtl);
+    expect(tester.getCenter(_field).dx, greaterThan(tester.getCenter(_apply).dx));
+
+    await _applyCode(tester, 'EXPIRED15');
+    expect(find.text('انتهت صلاحية هذا الكوبون'), findsOneWidget);
+    await _applyCode(tester, 'USED20');
+    expect(find.text('هذا الرمز غير صالح'), findsOneWidget);
+    await _applyCode(tester, 'OFFLINE');
+    expect(find.text('تعذّر تطبيق الكوبون. حاول مرة أخرى.'), findsOneWidget);
+
+    await _applyCode(tester, 'WELCOME25');
+    expect(textIn('coupon-applied', 'تم تطبيق الكوبون WELCOME25'), findsOneWidget);
+    expect(textIn('coupon-applied', 'إزالة'), findsOneWidget);
+    expect(textIn('summary-discount', 'الخصم'), findsOneWidget);
+    expect(textIn('summary-discount', '-25.00 ر.س'), findsOneWidget);
+  });
 }
