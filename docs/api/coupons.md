@@ -6,6 +6,22 @@ the same way the real service does, so no server is needed.
 
 ## Validate a code
 
+```mermaid
+sequenceDiagram
+  participant App
+  participant Service as Coupon service
+  App->>Service: validate(code, subtotal)
+  alt the code is valid
+    Service-->>App: Accepted: code, discount
+  else expired, unknown or already used
+    Service-->>App: Rejected: reason
+  else no network or a server error
+    Service--xApp: CouponNetworkException
+  else no answer at all
+    Note over App,Service: The service has no timeout.<br/>How long to wait is a question for your spec.
+  end
+```
+
 `POST /v1/coupons/validate`
 
 ```json
